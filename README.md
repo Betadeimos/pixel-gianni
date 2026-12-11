@@ -33,6 +33,8 @@ The first time, Windows SmartScreen may say *"Windows protected your PC"* becaus
 | Drag him | Picked up by the scruff; drop him anywhere. |
 | Right-click him or the tray icon | Menu: play with yarn, chase cursor, come here, nap, feed, status, size, start with Windows, exit. |
 | Double-click the tray icon | He comes to your cursor. |
+| Menu → Send Gianni away | He leaves; the tray icon stays, greyed out. Click it (or run the exe again) to bring him back. |
+| Menu → Quit completely | Closes the app, tray icon included. |
 
 Feed him when he shows the fish bubble, and play with the yarn ball in the evening when he's most lively.
 

@@ -1541,7 +1541,8 @@ namespace PixelGianni
             menu.Items.Add(startup);
 
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Exit", null, delegate { Quit(); });
+            menu.Items.Add("Send Gianni away", null, delegate { SendAway(); });
+            menu.Items.Add("Quit completely", null, delegate { Quit(); });
 
             menu.Opening += delegate
             {
@@ -1555,8 +1556,9 @@ namespace PixelGianni
             try { tray.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { tray.Icon = SystemIcons.Application; }
             tray.Text = "Pixel Gianni";
             tray.ContextMenuStrip = menu;
-            tray.DoubleClick += delegate { Interrupt(ComeHere()); };
+            tray.DoubleClick += delegate { if (!away) Interrupt(ComeHere()); };
             tray.Visible = true;
+            BuildAwayMenu();
         }
 
         public void Quit()
@@ -1760,9 +1762,12 @@ namespace PixelGianni
             catch { try { Native.SetProcessDPIAware(); } catch { } }
 
             bool created;
+            bool newWake;
+            using (var wake = new EventWaitHandle(false, EventResetMode.AutoReset, "PixelGianni_Wake", out newWake))
             using (var mutex = new Mutex(true, "PixelGianni_SingleInstance", out created))
             {
-                if (!created) return;
+                // already running: ask that copy to bring Gianni back, then leave
+                if (!created) { wake.Set(); return; }
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
                 var cat = new Cat();
@@ -1770,6 +1775,11 @@ namespace PixelGianni
                 if (Array.IndexOf(args, "--explore") >= 0) cat.TestExplore();
                 if (Array.IndexOf(args, "--feed") >= 0) cat.Win.Shown += delegate { cat.Feed(); };
                 if (Array.IndexOf(args, "--debug") >= 0) cat.Win.Shown += delegate { cat.SetDebug(true); };
+                if (Array.IndexOf(args, "--away") >= 0) cat.Win.Shown += delegate { cat.Win.BeginInvoke((MethodInvoker)cat.StartAway); };
+                ThreadPool.RegisterWaitForSingleObject(wake, delegate
+                {
+                    try { cat.Win.BeginInvoke((MethodInvoker)cat.Wake); } catch { }
+                }, null, -1, false);
                 Application.Run(cat.Win);
             }
         }
