@@ -1618,13 +1618,13 @@ namespace PixelGianni
             catch { }
         }
 
-        static bool GetStartup()
+        internal static bool GetStartup()
         {
             try { using (var key = Registry.CurrentUser.OpenSubKey(RunKey)) return key != null && key.GetValue("PixelGianni") != null; }
             catch { return false; }
         }
 
-        static void SetStartup(bool on)
+        internal static void SetStartup(bool on)
         {
             try
             {
@@ -1761,13 +1761,12 @@ namespace PixelGianni
             try { if (!Native.SetProcessDpiAwarenessContext(new IntPtr(-4))) Native.SetProcessDPIAware(); }
             catch { try { Native.SetProcessDPIAware(); } catch { } }
 
-            bool created;
-            bool newWake;
-            using (var wake = new EventWaitHandle(false, EventResetMode.AutoReset, "PixelGianni_Wake", out newWake))
-            using (var mutex = new Mutex(true, "PixelGianni_SingleInstance", out created))
+            using (var mutex = new Mutex(false, Installer.MutexName))
+            using (var wake = new EventWaitHandle(false, EventResetMode.AutoReset, Installer.WakeEvent))
+            using (var quit = new EventWaitHandle(false, EventResetMode.AutoReset, Installer.QuitEvent))
             {
-                // already running: ask that copy to bring Gianni back, then leave
-                if (!created) { wake.Set(); return; }
+                // already running (same/older version) or handed over to the installed copy: leave
+                if (!Installer.Claim(mutex, args)) return;
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
                 var cat = new Cat();
@@ -1780,6 +1779,11 @@ namespace PixelGianni
                 {
                     try { cat.Win.BeginInvoke((MethodInvoker)cat.Wake); } catch { }
                 }, null, -1, false);
+                // a newer version was started: save and make room for it
+                ThreadPool.RegisterWaitForSingleObject(quit, delegate
+                {
+                    try { cat.Win.BeginInvoke((MethodInvoker)cat.Quit); } catch { }
+                }, null, -1, true);
                 Application.Run(cat.Win);
             }
         }

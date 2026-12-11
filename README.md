@@ -8,7 +8,8 @@ A little pixel-art tabby cat that lives on your Windows taskbar. He's modelled o
 
 Grab **PixelGianni.exe** from the [latest release](../../releases/latest) and double-click it. That's it:
 
-- **Single file.** Nothing to install, no extra files needed.
+- **Single file.** On first run it copies itself to `%LOCALAPPDATA%\Programs\PixelGianni` and adds **Pixel Gianni** to the Start menu, so you can delete the download afterwards.
+- **Updating:** download the new exe and run it (even if the browser named it `PixelGianni (1).exe`). It replaces the running Gianni and keeps his memory. Running an older copy just brings the current Gianni back.
 - **No admin rights.** Everything is saved to your own user profile (`HKCU\Software\PixelGianni`).
 - Runs on Windows 10 and 11 (uses the .NET Framework that ships with Windows).
 
@@ -38,6 +39,8 @@ The first time, Windows SmartScreen may say *"Windows protected your PC"* becaus
 
 Feed him when he shows the fish bubble, and play with the yarn ball in the evening when he's most lively.
 
+To uninstall: right-click Gianni → **Quit completely**, turn off **Start with Windows** first if it's on, then delete `%LOCALAPPDATA%\Programs\PixelGianni` and the **Pixel Gianni** Start menu shortcut.
+
 ## Building from source
 
 No SDK needed. `build.bat` uses the C# compiler that ships with Windows:
@@ -46,7 +49,7 @@ No SDK needed. `build.bat` uses the C# compiler that ships with Windows:
 build.bat
 ```
 
-This produces `PixelGianni.exe` with the sprite atlas embedded.
+This produces `PixelGianni.exe` with the sprite atlas embedded. A build next to `build.bat` runs in place and doesn't install itself. Bump the version in `src/Version.cs` for each release.
 
 To regenerate the sprite atlas from the sprite sheets (needs Python with Pillow, numpy and scipy):
 
